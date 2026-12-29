@@ -1,13 +1,25 @@
-FROM node:16.14.0-alpine as build
+# Stage 1: Build Angular application
+FROM node:22-alpine AS build
+
 WORKDIR /app
-COPY / ./
+
+# Copy dependency files
 COPY package*.json ./
 
-RUN npm install -g @angular/cli && \
-    npm install && \
-    npm run build
+# Install dependencies
+RUN npm ci
+
+# Copy application source code
 COPY . .
 
+# Build Angular application
+RUN npm run build
+
+# Stage 2: Nginx
 FROM nginx:alpine
-WORKDIR /app
+
 COPY --from=build /app/dist/angular-crud /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
